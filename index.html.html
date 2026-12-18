@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RPG-Система Жизни: Пластенюк Эдуард Алексеевич (Full Editor & Pro)</title>
+<style>
+  :root {
+    --bg: #080d1a;
+    --panel: #111827;
+    --panel-2: #1e293b;
+    --card: #0f172a;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --gold: #f59e0b;
+    --green: #10b981;
+    --purple: #a855f7;
+    --danger: #ef4444;
+    --border: #26334d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 14px; line-height: 1.5; }
+  .container { max-width: 1220px; margin: 0 auto; }
+
+  /* HERO HEADER */
+  .hero-header {
+    background: linear-gradient(135deg, #162238 0%, #0b1120 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+  }
+  .hero-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+  .hero-title h1 { font-size: 1.35rem; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .hero-sub { color: var(--muted); font-size: 0.85rem; margin-top: 3px; }
+  .hero-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .rank-pill {
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.84rem;
+  }
+  .xp-labels { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 5px; }
+  .xp-track { background: #050811; height: 12px; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+  .xp-fill { background: linear-gradient(90deg, var(--accent), var(--green)); height: 100%; width: 0%; transition: width 0.35s ease; }
+
+  /* PORTAL CARDS */
+  .portals-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .portal-card {
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 15px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .portal-card:hover { transform: translateY(-2px); border-color: var(--accent); background: var(--panel-2); }
+  .portal-card.active-branch { border-color: var(--accent); box-shadow: 0 0 22px rgba(56, 189, 248, 0.2); background: #131d33; }
+  .portal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .portal-icon { font-size: 1.5rem; }
+  .portal-pct { font-size: 1.15rem; font-weight: 800; color: var(--accent); }
+  .portal-title { font-size: 1rem; font-weight: 700; margin-bottom: 3px; }
+  .portal-meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
+  .mini-bar { background: #050811; height: 6px; border-radius: 99px; overflow: hidden; }
+  .mini-fill { height: 100%; background: var(--green); transition: width 0.3s; }
+
+  /* WORKSPACE */
+  .workspace {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+  .ws-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .ws-title h2 { font-size: 1.25rem; }
+  .ws-title p { font-size: 0.84rem; color: var(--muted); }
+
+  /* SUB-BRANCH MANAGER */
+  .sub-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+  .sub-pill {
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sub-pill:hover { border-color: var(--accent); color: var(--text); }
+  .sub-pill.active { background: var(--accent); color: #080d1a; border-color: var(--accent); font-weight: 700; }
+  .sub-del { font-size: 0.75rem; opacity: 0.75; padding: 0 3px; border-radius: 4px; }
+  .sub-del:hover { background: rgba(239,68,68,0.3); color: #fff; opacity: 1; }
+
+  /* NODE CARD & INLINE EDITOR */
+  .node-list { display: flex; flex-direction: column; gap: 14px; }
+  .node-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--muted);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .node-card.wip { border-left-color: var(--gold); }
+  .node-card.done { border-left-color: var(--green); }
+
+  .node-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .node-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .badge { font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #1e293b; color: var(--accent); }
+  .badge-sub { background: rgba(168, 85, 247, 0.16); color: #d8b4fe; }
+  .badge-xp { background: rgba(245, 158, 11, 0.16); color: var(--gold); }
+
+  .node-tools { display: flex; gap: 5px; flex-wrap: wrap; }
+  .icon-btn {
+    background: #172033;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .icon-btn:hover { border-color: var(--accent); color: var(--text); }
+  .icon-btn.danger:hover { border-color: var(--danger); color: var(--danger); }
+
+  .node-title { font-size: 1.08rem; font-weight: 700; margin-bottom: 4px; }
+  .node-desc { font-size: 0.88rem; color: var(--muted); margin-bottom: 12px; }
+
+  /* CHECKLIST STEPS */
+  .checklist-box {
+    background: rgba(17, 24, 39, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .checklist-title { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--accent); font-weight: 700; margin-bottom: 8px; }
+  .step-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    margin-bottom: 4px;
+    background: rgba(255,255,255,0.02);
+  }
+  .step-row:hover { background: rgba(255,255,255,0.05); }
+  .step-left { display: flex; align-items: flex-start; gap: 9px; flex: 1; cursor: pointer; font-size: 0.88rem; }
+  .step-left input[type="checkbox"] { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--green); cursor: pointer; }
+  .step-row.step-done .step-text { text-decoration: line-through; color: var(--muted); }
+  .step-actions { display: flex; gap: 4px; }
+
+  .add-step-row { display: flex; gap: 8px; margin-top: 8px; }
+  .add-step-row input {
+    flex: 1;
+    background: #070b14;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+  }
+
+  /* EDIT FORM INSIDE CARD */
+  .edit-box {
+    background: #090e1a;
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .edit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-bottom: 8px; }
+
+  .node-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .status-group { display: flex; gap: 6px; }
+  .st-btn {
+    padding: 6px 11px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: #070b14;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .st-btn.active-todo { background: #334155; color: #fff; border-color: #64748b; }
+  .st-btn.active-wip { background: var(--gold); color: #080d1a; border-color: var(--gold); }
+  .st-btn.active-done { background: var(--green); color: #080d1a; border-color: var(--green); }
+
+  /* LAB & TRACKERS */
+  .lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 18px; }
+  .lab-card { background: var(--card); border: 1px solid var(--border); padding: 15px; border-radius: 12px; }
+  .lab-card h3 { font-size: 0.98rem; color: var(--gold); margin-bottom: 10px; }
+  .lab-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.86rem; padding: 6px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+  .lab-row:last-child { border-bottom: none; }
+
+  input[type="number"], input[type="text"], select, textarea {
+    width: 100%;
+    background: #060a14;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    margin-top: 4px;
+  }
+  label { font-size: 0.76rem; color: var(--muted); display: block; margin-top: 6px; }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #080d1a;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.84rem;
+    cursor: pointer;
+  }
+  .btn-sec {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sec:hover { border-color: var(--accent); }
+
+  /* MODAL FOR PROFILE EDIT */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000;
+  }
+  .modal-box {
+    background: var(--panel); border: 1px solid var(--accent); border-radius: 14px;
+    padding: 20px; max-width: 480px; width: 100%;
+  }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-top: 16px; }
+  .toast { position: fixed; bottom: 18px; right: 18px; background: var(--green); color: #080d1a; padding: 10px 16px; border-radius: 8px; font-weight: 700; font-size: 0.86rem; display: none; z-index: 999; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HERO HEADER -->
+  <div class="hero-header">
+    <div class="hero-top">
+      <div class="hero-title">
+        <h1 id="heroNameDisplay">Пластенюк Эдуард Алексеевич • RPG-Система</h1>
+        <div class="hero-sub" id="heroBioDisplay">22 года • Заведующий складом • Стратег 80/20 • Семья: девушка, родители, 3 брата</div>
+      </div>
+      <div class="hero-controls">
+        <div class="rank-pill" id="heroRank">Ранг: Новичок-Практик</div>
+        <button class="btn-sec" onclick="openProfileModal()">⚙️ Профиль и XP</button>
+      </div>
+    </div>
+    <div class="xp-labels">
+      <span id="lvlLabel">Уровень 1</span>
+      <span id="xpLabel">0 / 1000 XP</span>
+    </div>
+    <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+  </div>
+
+  <!-- PORTAL CARDS -->
+  <div class="portals-grid" id="portalsGrid"></div>
+
+  <!-- WORKSPACE -->
+  <div class="workspace" id="workspace"></div>
+
+  <!-- BACKUP TOOLBAR -->
+  <div class="toolbar">
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn-sec" onclick="exportJson()">💾 Скачать сохранение (.json)</button>
+      <button class="btn-sec" onclick="document.getElementById('impFile').click()">📂 Загрузить сохранение</button>
+      <input type="file" id="impFile" style="display:none" accept=".json" onchange="importJson(event)">
+    </div>
+    <button class="btn-sec" style="color:#ef4444; border-color:#ef4444;" onclick="hardReset()">⚠️ Сбросить всё к стандарту</button>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal-bg" id="profileModal">
+  <div class="modal-box">
+    <h3 style="margin-bottom:10px; color:var(--accent);">⚙️ Настройка героя и баланса</h3>
+    <label>Имя и фамилия:</label>
+    <input type="text" id="profName">
+    <label>Статус / роль / окружение:</label>
+    <input type="text" id="profBio">
+    <label>Ручной бонус или штраф XP (например, +200 или -100 за срыв):</label>
+    <input type="number" id="profBonusXp" step="50">
+    <div style="display:flex; gap:8px; margin-top:14px; justify-content:flex-end;">
+      <button class="btn-sec" onclick="closeProfileModal()">Отмена</button>
+      <button class="btn-primary" onclick="saveProfileModal()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Сохранено</div>
+
+<script>
+const DEFAULT_DATA = {
+  profile: {
+    name: 'Пластенюк Эдуард Алексеевич',
+    bio: '22 года • Заведующий складом • Стратег 80/20 • Семья: девушка, родители, 3 брата',
+    bonusXp: 0
+  },
+  activeBranch: 'warehouse',
+  activeSub: 'Все подветки',
+  editingNodeId: null,
+  branches: {
+    warehouse: {
+      id: 'warehouse', icon: '📦', title: 'Ветка саморазвития',
+      subtitle: 'Стеллажи 2,79 м, команда, правило 80/20 для смежников, исправление ошибок в моменте',
+      subs: ['Стеллажи 2,79 м', 'Команда и кадры', 'Правило 80/20 и смежники', 'Качество и ошибки']
+    },
+    finance: {
+      id: 'finance', icon: '💰', title: 'Ветка Финансов (Долг 30%)',
+      subtitle: 'Железное правило 30% в месяц, теория игр в переговорах, реестр долгов и контроль трат',
+      subs: ['Закрытие долга (30%)', 'Теория игр и переговоры', 'Контроль трат и резерв']
+    },
+    personal: {
+      id: 'personal', icon: '🛡', title: 'Навыки, Режим и Семья',
+      subtitle: 'Режим сна, энергия, время с девушкой, опора для родителей и 3 братьев',
+      subs: ['Девушка и отношения', 'Родители и 3 брата', 'Режим дня и энергия', 'Переговоры и характер']
+    },
+    daily: {
+      id: 'daily', icon: '⚡', title: 'Ежедневные Квесты и Пульт Дня',
+      subtitle: 'Конструктор ежедневных привычек, фарм XP и оперативный журнал смены',
+      subs: []
+    }
+  },
+  debts: [
+    { id: 'db1', name: 'Основной долг №1', total: 200000, paid: 40000 },
+    { id: 'db2', name: 'Долг / обязательство №2', total: 100000, paid: 15000 }
+  ],
+  dailyNotes: '',
+  dailies: [
+    { id: 'd1', text: 'Утренний обход стеллажей 2,79 м и проверка горячих зон приемки', xp: 40, done: false },
+    { id: 'd2', text: '0 неразобранных складских ошибок к концу смены (решение в моменте)', xp: 50, done: false },
+    { id: 'd3', text: 'Соблюден лимит трат дня — без импульсивных покупок', xp: 40, done: false },
+    { id: 'd4', text: 'Фокус на девушке (вечер без рабочих чатов) или связь с родителями/братьями', xp: 40, done: false },
+    { id: 'd5', text: 'Отбой строго по графику для восстановления сил', xp: 30, done: false }
+  ],
+  nodes: [
+    {
+      id: 'w1', branch: 'warehouse', sub: 'Стеллажи 2,79 м', lvl: 'Ур. 1', xp: 300, status: 'wip',
+      title: 'Разметка и зонирование стеллажей высотой 2,79 м',
+      desc: 'Перевод склада на логику ABC: топ-20% ходовых позиций в золотую зону (0,8–1,6 м), сезонное на верхний ярус.',
+      steps: [
+        { text: 'Замерить фактическую высоту балок и проходов по всем рядам', done: true },
+        { text: 'Выделить топ-20% ходовых SKU (дают 80% отгрузок) и спустить на уровень рук', done: false },
+        { text: 'Промаркировать верхний ярус (под потолок 2,79 м) крупными бирками', done: false }
+      ]
+    },
+    {
+      id: 'w2', branch: 'warehouse', sub: 'Правило 80/20 и смежники', lvl: 'Ур. 1', xp: 350, status: 'wip',
+      title: 'Жесткий регламент работы со смежными отделами (80/20)',
+      desc: 'Отсекаем хаотичные звонки и дерганье склада. Единое окно задач и четкие дедлайны.',
+      steps: [
+        { text: 'Зафиксировать 3 главных источника помех от смежных отделов', done: true },
+        { text: 'Ввести правило: срочные запросы только через единый канал с дедлайном', done: false },
+        { text: 'Закрепить буферное время на приемку/отгрузку, когда склад не отвлекают', done: false }
+      ]
+    },
+    {
+      id: 'w3', branch: 'warehouse', sub: 'Качество и ошибки', lvl: 'Ур. 2', xp: 400, status: 'todo',
+      title: 'Протокол «Ошибка закрывается в моменте»',
+      desc: 'Любой пересорт, брак или недостача фиксируется и исправляется сразу при обнаружении.',
+      steps: [
+        { text: 'Сделать чек-лист действий кладовщика при расхождении', done: false },
+        { text: 'Провести 7 смен подряд без перенесенных на завтра хвостов', done: false }
+      ]
+    },
+    {
+      id: 'w4', branch: 'warehouse', sub: 'Команда и кадры', lvl: 'Ур. 3', xp: 550, status: 'wip',
+      title: 'Замена слабых звеньев и быстрый ввод новичков',
+      desc: 'Убираем тех, кто тормозит смену, и ставим на поток обучение новых сотрудников за 3 дня.',
+      steps: [
+        { text: 'Определить слабые участки в смене и закрыть вакансии', done: true },
+        { text: 'Написать памятку новичка на 1 страницу (схема 2,79 м + правила сборки)', done: false }
+      ]
+    },
+    {
+      id: 'f1', branch: 'finance', sub: 'Закрытие долга (30%)', lvl: 'Ур. 1', xp: 250, status: 'done',
+      title: 'Полная инвентаризация долгов и приоритетов',
+      desc: 'Полная ясность по цифрам: кому, сколько и в каком порядке гасим.',
+      steps: [
+        { text: 'Внести все суммы в реестр долгов ниже на этой странице', done: true },
+        { text: 'Выбрать стратегию: лавина или снежный ком', done: true }
+      ]
+    },
+    {
+      id: 'f2', branch: 'finance', sub: 'Закрытие долга (30%)', lvl: 'Ур. 1', xp: 400, status: 'wip',
+      title: 'Железное правило 30% в день поступления денег',
+      desc: 'Как только приходят деньги — 30% сразу уходят на гашение долга до любых других расходов.',
+      steps: [
+        { text: 'Перевести 30% с ближайшего аванса/зарплаты в первые 10 минут', done: true },
+        { text: 'Повторить цикл 3 месяца подряд без единого пропуска', done: false }
+      ]
+    },
+    {
+      id: 'f3', branch: 'finance', sub: 'Теория игр и переговоры', lvl: 'Ур. 2', xp: 450, status: 'todo',
+      title: 'Теория игр в переговорах по долгам',
+      desc: 'Фиксация суммы или удобный график взамен на гарантированные регулярные выплаты.',
+      steps: [
+        { text: 'Подготовить аргументацию выгодности графика 30% без просрочек', done: false },
+        { text: 'Зафиксировать договоренности письменно', done: false }
+      ]
+    },
+    {
+      id: 'p1', branch: 'personal', sub: 'Девушка и отношения', lvl: 'Ур. 1', xp: 350, status: 'wip',
+      title: 'Качественное время с девушкой без рабочих чатов',
+      desc: 'После смены заведующий складом остается на работе — дома ты партнер и мужчина.',
+      steps: [
+        { text: 'Убирать звук рабочих уведомлений после смены (кроме ЧП)', done: false },
+        { text: 'Минимум 1–2 полноценных вечера/прогулки в неделю с полным фокусом', done: true }
+      ]
+    },
+    {
+      id: 'p2', branch: 'personal', sub: 'Родители и 3 брата', lvl: 'Ур. 1', xp: 350, status: 'wip',
+      title: 'Системная связь с родителями и тремя братьями',
+      desc: 'Надежная опора в семье: помощь советом и делом в рамках личного ресурса.',
+      steps: [
+        { text: 'Еженедельный созвон или встреча с родителями', done: true },
+        { text: 'Поддерживать контакт с каждым из 3 братьев', done: false }
+      ]
+    },
+    {
+      id: 'p3', branch: 'personal', sub: 'Режим дня и энергия', lvl: 'Ур. 2', xp: 400, status: 'wip',
+      title: 'Железный режим сна и восстановления',
+      desc: 'Складской стресс требует четкого режима сна, чтобы голова работала холодно.',
+      steps: [
+        { text: 'Отбой в одно и то же окно времени (минимум 7 часов сна)', done: false },
+        { text: 'Утренняя разминка 10 минут до выхода на смену', done: true }
+      ]
+    }
+  ]
+};
+
+let state = JSON.parse(localStorage.getItem('eduard_pro_rpg_v5')) || JSON.parse(JSON.stringify(DEFAULT_DATA));
+
+function save(msg) {
+  localStorage.setItem('eduard_pro_rpg_v5', JSON.stringify(state));
+  render();
+  if (msg) toast(msg);
+}
+
+function toast(text) {
+  const el = document.getElementById('toast');
+  el.textContent = text;
+  el.style.display = 'block';
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.style.display = 'none', 1800);
+}
+
+/* PROFILE MODAL */
+function openProfileModal() {
+  document.getElementById('profName').value = state.profile.name;
+  document.getElementById('profBio').value = state.profile.bio;
+  document.getElementById('profBonusXp').value = state.profile.bonusXp;
+  document.getElementById('profileModal').style.display = 'flex';
+}
+function closeProfileModal() {
+  document.getElementById('profileModal').style.display = 'none';
+}
+function saveProfileModal() {
+  state.profile.name = document.getElementById('profName').value.trim() || 'Пластенюк Эдуард Алексеевич';
+  state.profile.bio = document.getElementById('profBio').value.trim();
+  state.profile.bonusXp = parseInt(document.getElementById('profBonusXp').value) || 0;
+  closeProfileModal();
+  save('Профиль и опыт обновлены!');
+}
+
+/* BRANCH & SUB-BRANCH NAVIGATION + EDITING */
+function enterBranch(bId) {
+  state.activeBranch = bId;
+  state.activeSub = 'Все подветки';
+  state.editingNodeId = null;
+  save();
+}
+function selectSub(sub) {
+  state.activeSub = sub;
+  save();
+}
+function addSubBranch() {
+  const name = prompt('Название новой подветки (например: Приемка товара или Спортзал):');
+  if (!name || !name.trim()) return;
+  const clean = name.trim();
+  const b = state.branches[state.activeBranch];
+  if (!b.subs.includes(clean)) {
+    b.subs.push(clean);
+    state.activeSub = clean;
+    save('Подветка создана!');
+  }
+}
+function deleteSubBranch(subName, e) {
+  e.stopPropagation();
+  if (!confirm(`Удалить подветку «${subName}»? Узлы внутри перейдут в первую подветку.`)) return;
+  const b = state.branches[state.activeBranch];
+  b.subs = b.subs.filter(s => s !== subName);
+  const fallback = b.subs[0] || 'Общее';
+  if (!b.subs.length) b.subs.push(fallback);
+  state.nodes.forEach(n => {
+    if (n.branch === state.activeBranch && n.sub === subName) n.sub = fallback;
+  });
+  if (state.activeSub === subName) state.activeSub = 'Все подветки';
+  save('Подветка удалена');
+}
+
+/* NODE CRUD, REORDERING & INLINE EDITING */
+function toggleEditNode(id) {
+  state.editingNodeId = (state.editingNodeId === id) ? null : id;
+  save();
+}
+function saveEditedNode(id) {
+  const node = state.nodes.find(n => n.id === id);
+  if (!node) return;
+  node.title = document.getElementById('edTitle_' + id).value.trim() || node.title;
+  node.desc = document.getElementById('edDesc_' + id).value.trim();
+  node.lvl = document.getElementById('edLvl_' + id).value;
+  node.sub = document.getElementById('edSub_' + id).value;
+  node.xp = parseInt(document.getElementById('edXp_' + id).value) || 100;
+  node.branch = document.getElementById('edBranch_' + id).value;
+  // Ensure sub exists in target branch
+  const targetSubs = state.branches[node.branch].subs;
+  if (targetSubs.length && !targetSubs.includes(node.sub)) {
+    node.sub = targetSubs[0];
+  }
+  state.editingNodeId = null;
+  save('Карточка сохранена!');
+}
+function moveNode(id, dir) {
+  const idx = state.nodes.findIndex(n => n.id === id);
+  if (idx === -1) return;
+  // Find prev/next node in same branch
+  let targetIdx = idx + dir;
+  while (targetIdx >= 0 && targetIdx < state.nodes.length) {
+    if (state.nodes[targetIdx].branch === state.nodes[idx].branch) {
+      const tmp = state.nodes[idx];
+      state.nodes[idx] = state.nodes[targetIdx];
+      state.nodes[targetIdx] = tmp;
+      save('Порядок изменен');
+      return;
+    }
+    targetIdx += dir;
+  }
+}
+function setNodeStatus(id, st) {
+  const n = state.nodes.find(x => x.id === id);
+  if (!n) return;
+  n.status = st;
+  if (st === 'done') n.steps.forEach(s => s.done = true);
+  save('Статус обновлен');
+}
+function deleteNode(id) {
+  if (!confirm('Удалить этот узел?')) return;
+  state.nodes = state.nodes.filter(n => n.id !== id);
+  save('Узел удален');
+}
+function createNode() {
+  const branch = state.activeBranch;
+  const bObj = state.branches[branch];
+  const sub = document.getElementById('addSub').value || (bObj.subs[0] || 'Общее');
+  const lvl = document.getElementById('addLvl').value;
+  const title = document.getElementById('addTitle').value.trim();
+  const desc = document.getElementById('addDesc').value.trim() || 'Новая задача';
+  const xp = parseInt(document.getElementById('addXp').value) || 300;
+  const step1 = document.getElementById('addStep1').value.trim();
+  if (!title) { alert('Введите название узла!'); return; }
+  state.nodes.push({
+    id: 'n_' + Date.now(),
+    branch, sub, lvl, xp, status: 'todo', title, desc,
+    steps: step1 ? [{ text: step1, done: false }] : [{ text: 'Выполнить ключевое действие', done: false }]
+  });
+  save('Новый узел создан!');
+}
+
+/* STEP CRUD & REORDERING */
+function toggleStep(nId, sIdx) {
+  const n = state.nodes.find(x => x.id === nId);
+  if (!n) return;
+  n.steps[sIdx].done = !n.steps[sIdx].done;
+  const doneCnt = n.steps.filter(s => s.done).length;
+  if (doneCnt === n.steps.length && n.steps.length > 0) n.status = 'done';
+  else if (doneCnt > 0 && n.status === 'todo') n.status = 'wip';
+  save();
+}
+function addStep(nId) {
+  const inp = document.getElementById('stepInp_' + nId);
+  const val = inp.value.trim();
+  if (!val) return;
+  const n = state.nodes.find(x => x.id === nId);
+  if (n) {
+    n.steps.push({ text: val, done: false });
+    save('Шаг добавлен');
+  }
+}
+function editStepText(nId, sIdx) {
+  const n = state.nodes.find(x => x.id === nId);
+  if (!n) return;
+  const updated = prompt('Редактировать текст шага:', n.steps[sIdx].text);
+  if (updated !== null && updated.trim() !== '') {
+    n.steps[sIdx].text = updated.trim();
+    save('Шаг обновлен');
+  }
+}
+function deleteStep(nId, sIdx) {
+  const n = state.nodes.find(x => x.id === nId);
+  if (!n) return;
+  n.steps.splice(sIdx, 1);
+  save('Шаг удален');
+}
+
+/* DAILY QUESTS CRUD */
+function toggleDaily(dId) {
+  const d = state.dailies.find(x => x.id === dId);
+  if (!d) return;
+  d.done = !d.done;
+  state.profile.bonusXp += d.done ? d.xp : -d.xp;
+  save(d.done ? `+${d.xp} XP!` : 'Отметка снята');
+}
+function addDailyQuest() {
+  const txt = document.getElementById('newDailyText').value.trim();
+  const xp = parseInt(document.getElementById('newDailyXp').value) || 40;
+  if (!txt) return;
+  state.dailies.push({ id: 'd_' + Date.now(), text: txt, xp, done: false });
+  save('Ежедневный квест добавлен!');
+}
+function editDailyQuest(dId) {
+  const d = state.dailies.find(x => x.id === dId);
+  if (!d) return;
+  const t = prompt('Изменить текст квеста:', d.text);
+  if (t !== null && t.trim()) d.text = t.trim();
+  const x = prompt('Награда XP:', d.xp);
+  if (x !== null && !isNaN(parseInt(x))) d.xp = parseInt(x);
+  save('Квест обновлен');
+}
+function deleteDailyQuest(dId) {
+  state.dailies = state.dailies.filter(x => x.id !== dId);
+  save('Квест удален');
+}
+function resetDailies() {
+  state.dailies.forEach(d => d.done = false);
+  save('Квесты сброшены на новый день!');
+}
+
+/* DEBT REGISTRY CRUD */
+function addDebtItem() {
+  const name = document.getElementById('debtName').value.trim();
+  const total = parseFloat(document.getElementById('debtTotal').value) || 0;
+  const paid = parseFloat(document.getElementById('debtPaid').value) || 0;
+  if (!name || total <= 0) { alert('Укажи название и сумму долга'); return; }
+  state.debts.push({ id: 'db_' + Date.now(), name, total, paid });
+  save('Долг добавлен в реестр');
+}
+function payDebtStep(dbId) {
+  const d = state.debts.find(x => x.id === dbId);
+  if (!d) return;
+  const add = parseFloat(prompt(`Сколько внести в счет «${d.name}» (₽)?`, '15000'));
+  if (!isNaN(add) && add > 0) {
+    d.paid = Math.min(d.total, d.paid + add);
+    state.profile.bonusXp += 100;
+    save(`Внесено ${add.toLocaleString('ru-RU')} ₽! +100 XP за дисциплину!`);
+  }
+}
+function deleteDebtItem(dbId) {
+  if (!confirm('Удалить запись из реестра долгов?')) return;
+  state.debts = state.debts.filter(x => x.id !== dbId);
+  save('Запись удалена');
+}
+
+/* STATS & RENDER */
+function getBranchStats(bId) {
+  if (bId === 'daily') {
+    const done = state.dailies.filter(d => d.done).length;
+    const pct = state.dailies.length ? Math.round((done / state.dailies.length) * 100) : 0;
+    return { pct, countText: `${done} из ${state.dailies.length} квестов сегодня` };
+  }
+  const list = state.nodes.filter(n => n.branch === bId);
+  if (!list.length) return { pct: 0, countText: '0 узлов' };
+  let pts = 0;
+  list.forEach(n => {
+    if (n.status === 'done') pts += 1;
+    else if (n.status === 'wip') {
+      const sDone = n.steps.filter(s => s.done).length;
+      const ratio = n.steps.length ? (sDone / n.steps.length) : 0.35;
+      pts += Math.max(0.25, ratio * 0.9);
+    }
+  });
+  const doneNodes = list.filter(n => n.status === 'done').length;
+  return { pct: Math.round((pts / list.length) * 100), countText: `${doneNodes} из ${list.length} узлов закрыто` };
+}
+
+function render() {
+  // XP calc
+  let xp = state.profile.bonusXp || 0;
+  state.nodes.forEach(n => {
+    if (n.status === 'done') xp += n.xp;
+    else if (n.status === 'wip') {
+      const sDone = n.steps.filter(s => s.done).length;
+      const ratio = n.steps.length ? (sDone / n.steps.length) : 0.3;
+      xp += Math.round(n.xp * Math.max(0.25, ratio * 0.85));
+    }
+  });
+  if (xp < 0) xp = 0;
+
+  const level = Math.floor(xp / 1000) + 1;
+  const modXp = xp % 1000;
+  let rank = 'Новичок-Практик';
+  if (level >= 10) rank = 'Архитектор Систем (Легенда)';
+  else if (level >= 7) rank = 'Мастер Логистики и Капитала';
+  else if (level >= 4) rank = 'Капитан Склада (80/20)';
+  else if (level >= 2) rank = 'Тактик Порядка';
+
+  document.getElementById('heroNameDisplay').textContent = state.profile.name + ' • RPG-Система';
+  document.getElementById('heroBioDisplay').textContent = state.profile.bio;
+  document.getElementById('heroRank').textContent = 'Ранг: ' + rank;
+  document.getElementById('lvlLabel').textContent = `Уровень ${level} (Всего: ${xp} XP)`;
+  document.getElementById('xpLabel').textContent = `${modXp} / 1000 XP до ур. ${level + 1}`;
+  document.getElementById('xpFill').style.width = (modXp / 10) + '%';
+
+  // Portals
+  const pGrid = document.getElementById('portalsGrid');
+  pGrid.innerHTML = '';
+  Object.values(state.branches).forEach(b => {
+    const st = getBranchStats(b.id);
+    const active = state.activeBranch === b.id;
+    const div = document.createElement('div');
+    div.className = 'portal-card ' + (active ? 'active-branch' : '');
+    div.onclick = () => enterBranch(b.id);
+    div.innerHTML = `
+      <div class="portal-top">
+        <span class="portal-icon">${b.icon}</span>
+        <span class="portal-pct">${st.pct}%</span>
+      </div>
+      <div class="portal-title">${b.title}</div>
+      <div class="portal-meta">${st.countText}</div>
+      <div class="mini-bar"><div class="mini-fill" style="width:${st.pct}%"></div></div>
+    `;
+    pGrid.appendChild(div);
+  });
+
+  // Workspace
+  const ws = document.getElementById('workspace');
+  const meta = state.branches[state.activeBranch];
+
+  if (state.activeBranch === 'daily') {
+    ws.innerHTML = `
+      <div class="ws-header">
+        <div class="ws-title">
+          <h2>${meta.icon} ${meta.title}</h2>
+          <p>${meta.subtitle}</p>
+        </div>
+        <button class="btn-sec" onclick="resetDailies()">🔄 Новый день (сбросить галочки)</button>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        ${state.dailies.map(d => `
+          <div class="step-row ${d.done ? 'step-done' : ''}" style="background:var(--card); border:1px solid var(--border); padding:10px 12px; border-radius:10px; margin-bottom:8px;">
+            <div class="step-left" onclick="toggleDaily('${d.id}')">
+              <input type="checkbox" ${d.done ? 'checked' : ''} onclick="event.stopPropagation(); toggleDaily('${d.id}')">
+              <span class="step-text">${d.text}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <strong style="color:var(--gold); font-size:0.85rem; margin-right:4px;">+${d.xp} XP</strong>
+              <button class="icon-btn" title="Редактировать" onclick="editDailyQuest('${d.id}')">✏️</button>
+              <button class="icon-btn danger" title="Удалить" onclick="deleteDailyQuest('${d.id}')">✕</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="lab-card" style="margin-bottom:16px;">
+        <h3>+ Добавить свой ежедневный квест</h3>
+        <div style="display:grid; grid-template-columns: 1fr 110px auto; gap:8px; align-items:end;">
+          <div>
+            <label>Описание привычки / задачи дня:</label>
+            <input type="text" id="newDailyText" placeholder="Например: Проверить остатки по зоне А">
+          </div>
+          <div>
+            <label>Опыт (XP):</label>
+            <input type="number" id="newDailyXp" value="40" step="10">
+          </div>
+          <button class="btn-primary" style="height:37px;" onclick="addDailyQuest()">Добавить</button>
+        </div>
+      </div>
+
+      <div class="lab-card">
+        <h3>📝 Оперативный блокнот заведующего (автосохранение)</h3>
+        <textarea rows="5" placeholder="Сюда можно писать заметки по смене, фамилии кандидатов, мысли по переговорам..." oninput="state.dailyNotes=this.value; localStorage.setItem('eduard_pro_rpg_v5', JSON.stringify(state));">${state.dailyNotes || ''}</textarea>
+      </div>
+    `;
+    return;
+  }
+
+  // Sub-branch bar
+  const subBarHtml = `
+    <div class="sub-bar">
+      <button class="sub-pill ${state.activeSub === 'Все подветки' ? 'active' : ''}" onclick="selectSub('Все подветки')">Все подветки</button>
+      ${meta.subs.map(sb => `
+        <div class="sub-pill ${state.activeSub === sb ? 'active' : ''}" onclick="selectSub('${sb}')">
+          <span>${sb}</span>
+          <span class="sub-del" title="Удалить подветку" onclick="deleteSubBranch('${sb}', event)">✕</span>
+        </div>
+      `).join('')}
+      <button class="btn-sec" style="padding:5px 11px; border-radius:999px;" onclick="addSubBranch()">+ Подветка</button>
+    </div>
+  `;
+
+  // Filter nodes
+  let list = state.nodes.filter(n => n.branch === state.activeBranch);
+  if (state.activeSub !== 'Все подветки') {
+    list = list.filter(n => n.sub === state.activeSub);
+  }
+
+  const branchOptions = Object.values(state.branches)
+    .filter(b => b.id !== 'daily')
+    .map(b => `<option value="${b.id}">${b.title}</option>`).join('');
+
+  const subOptions = meta.subs.map(s => `<option value="${s}">${s}</option>`).join('');
+
+  const nodesHtml = list.map(n => {
+    const isEditing = state.editingNodeId === n.id;
+
+    const editFormHtml = isEditing ? `
+      <div class="edit-box">
+        <div style="font-weight:700; color:var(--accent); font-size:0.85rem; margin-bottom:6px;">✏️ Полное редактирование карточки</div>
+        <div class="edit-grid">
+          <div>
+            <label>Название задачи:</label>
+            <input type="text" id="edTitle_${n.id}" value="${n.title.replace(/"/g, '&quot;')}">
+          </div>
+          <div>
+            <label>Уровень:</label>
+            <select id="edLvl_${n.id}">
+              ${['Ур. 1','Ур. 2','Ур. 3','Ур. 4','Ур. 5 (Босс)'].map(l => `<option value="${l}" ${n.lvl===l?'selected':''}>${l}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label>Подветка:</label>
+            <select id="edSub_${n.id}">
+              ${meta.subs.map(s => `<option value="${s}" ${n.sub===s?'selected':''}>${s}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label>Награда XP:</label>
+            <input type="number" id="edXp_${n.id}" value="${n.xp}" step="50">
+          </div>
+          <div>
+            <label>Перенести в ветку:</label>
+            <select id="edBranch_${n.id}">
+              ${Object.values(state.branches).filter(b=>b.id!=='daily').map(b => `<option value="${b.id}" ${n.branch===b.id?'selected':''}>${b.title}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <label>Описание / критерий победы:</label>
+        <input type="text" id="edDesc_${n.id}" value="${n.desc.replace(/"/g, '&quot;')}">
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button class="btn-primary" onclick="saveEditedNode('${n.id}')">💾 Сохранить изменения</button>
+          <button class="btn-sec" onclick="toggleEditNode('${n.id}')">Отмена</button>
+        </div>
+      </div>
+    ` : '';
+
+    const stepsHtml = n.steps.map((s, idx) => `
+      <div class="step-row ${s.done ? 'step-done' : ''}">
+        <div class="step-left" onclick="toggleStep('${n.id}', ${idx})">
+          <input type="checkbox" ${s.done ? 'checked' : ''} onclick="event.stopPropagation(); toggleStep('${n.id}', ${idx})">
+          <span class="step-text">${s.text}</span>
+        </div>
+        <div class="step-actions">
+          <button class="icon-btn" title="Изменить текст шага" onclick="editStepText('${n.id}', ${idx})">✏️</button>
+          <button class="icon-btn danger" title="Удалить шаг" onclick="deleteStep('${n.id}', ${idx})">✕</button>
+        </div>
+      </div>
+    `).join('');
+
+    return `
+      <div class="node-card ${n.status}">
+        <div class="node-head">
+          <div class="node-badges">
+            <span class="badge">${n.lvl}</span>
+            <span class="badge badge-sub">${n.sub}</span>
+            <span class="badge badge-xp">+${n.xp} XP</span>
+          </div>
+          <div class="node-tools">
+            <button class="icon-btn" title="Поднять выше" onclick="moveNode('${n.id}', -1)">↑</button>
+            <button class="icon-btn" title="Опустить ниже" onclick="moveNode('${n.id}', 1)">↓</button>
+            <button class="icon-btn" onclick="toggleEditNode('${n.id}')">✏️ Редактировать</button>
+            <button class="icon-btn danger" onclick="deleteNode('${n.id}')">✕</button>
+          </div>
+        </div>
+
+        ${editFormHtml}
+
+        <div class="node-title">${n.title}</div>
+        <div class="node-desc">${n.desc}</div>
+
+        <div class="checklist-box">
+          <div class="checklist-title">Шаги внутри узла (можно редактировать и добавлять свои):</div>
+          ${stepsHtml}
+          <div class="add-step-row">
+            <input type="text" id="stepInp_${n.id}" placeholder="Новый подшаг внутрь этого узла...">
+            <button class="btn-sec" onclick="addStep('${n.id}')">+ Шаг</button>
+          </div>
+        </div>
+
+        <div class="node-footer">
+          <span style="font-size:0.8rem; color:var(--muted);">Готово шагов: ${n.steps.filter(s => s.done).length} / ${n.steps.length}</span>
+          <div class="status-group">
+            <button class="st-btn ${n.status === 'todo' ? 'active-todo' : ''}" onclick="setNodeStatus('${n.id}', 'todo')">В планах</button>
+            <button class="st-btn ${n.status === 'wip' ? 'active-wip' : ''}" onclick="setNodeStatus('${n.id}', 'wip')">В работе</button>
+            <button class="st-btn ${n.status === 'done' ? 'active-done' : ''}" onclick="setNodeStatus('${n.id}', 'done')">Закрыто</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Branch Lab
+  let labHtml = '';
+  if (state.activeBranch === 'warehouse') {
+    labHtml = `
+      <div class="lab-grid">
+        <div class="lab-card">
+          <h3>📐 Калькулятор стеллажа (2,79 м)</h3>
+          <label>Количество ярусов хранения:</label>
+          <input type="number" id="rTiers" value="4" min="2" max="8" oninput="calcRack()">
+          <label>Толщина балки/полки (см):</label>
+          <input type="number" id="rBeam" value="8" min="3" max="20" oninput="calcRack()">
+          <div id="rOut" style="margin-top:10px;"></div>
+        </div>
+        <div class="lab-card">
+          <h3>📊 Матрица 80/20 заведующего</h3>
+          <div class="lab-row"><span>Зона А (20% SKU = 80% отгрузок):</span><strong>Ярусы 0,8 – 1,6 м</strong></div>
+          <div class="lab-row"><span>Зона B (средний оборот):</span><strong>Нижний ярус (пол)</strong></div>
+          <div class="lab-row"><span>Зона C (редкий/сезонный запас):</span><strong>Верхний ярус до 2,79 м</strong></div>
+        </div>
+      </div>
+    `;
+  } else if (state.activeBranch === 'finance') {
+    const totalDebt = state.debts.reduce((a, b) => a + b.total, 0);
+    const totalPaid = state.debts.reduce((a, b) => a + b.paid, 0);
+    const remDebt = Math.max(0, totalDebt - totalPaid);
+
+    labHtml = `
+      <div class="lab-grid">
+        <div class="lab-card">
+          <h3>💳 Живой реестр долгов (Остаток: ${remDebt.toLocaleString('ru-RU')} ₽)</h3>
+          ${state.debts.map(d => {
+            const pct = d.total > 0 ? Math.min(100, Math.round((d.paid / d.total) * 100)) : 100;
+            return `
+              <div style="padding:8px 0; border-bottom:1px solid var(--border);">
+                <div style="display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px;">
+                  <strong>${d.name}</strong>
+                  <span>${d.paid.toLocaleString('ru-RU')} / ${d.total.toLocaleString('ru-RU')} ₽ (${pct}%)</span>
+                </div>
+                <div class="mini-bar" style="margin-bottom:6px;"><div class="mini-fill" style="width:${pct}%"></div></div>
+                <div style="display:flex; gap:6px;">
+                  <button class="icon-btn" style="color:var(--green);" onclick="payDebtStep('${d.id}')">+ Внести платеж (+100 XP)</button>
+                  <button class="icon-btn danger" onclick="deleteDebtItem('${d.id}')">✕</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+          <div style="display:grid; grid-template-columns: 1fr 100px 100px auto; gap:6px; margin-top:10px; align-items:end;">
+            <div><label>Новый долг:</label><input type="text" id="debtName" placeholder="Название"></div>
+            <div><label>Всего ₽:</label><input type="number" id="debtTotal" placeholder="100000"></div>
+            <div><label>Отдано ₽:</label><input type="number" id="debtPaid" value="0"></div>
+            <button class="btn-primary" style="height:36px;" onclick="addDebtItem()">+</button>
+          </div>
+        </div>
+
+        <div class="lab-card">
+          <h3>🧮 Симулятор правила 30%</h3>
+          <label>Твой доход за месяц (₽):</label>
+          <input type="number" id="fInc" value="100000" oninput="calcFin(${remDebt})">
+          <div id="fOut" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  ws.innerHTML = `
+    <div class="ws-header">
+      <div class="ws-title">
+        <h2>${meta.icon} ${meta.title}</h2>
+        <p>${meta.subtitle}</p>
+      </div>
+    </div>
+
+    ${subBarHtml}
+
+    <div class="node-list">${nodesHtml || '<p style="color:var(--muted);">В этой подветке пока нет узлов. Создай свой ниже!</p>'}</div>
+
+    ${labHtml}
+
+    <div class="lab-card" style="margin-top:20px; border:1px dashed var(--accent);">
+      <h3>+ Создать новый узел в ветке «${meta.title}»</h3>
+      <div class="edit-grid">
+        <div>
+          <label>Подветка:</label>
+          <select id="addSub">${subOptions}</select>
+        </div>
+        <div>
+          <label>Уровень:</label>
+          <select id="addLvl">
+            <option value="Ур. 1">Ур. 1</option>
+            <option value="Ур. 2">Ур. 2</option>
+            <option value="Ур. 3">Ур. 3</option>
+            <option value="Ур. 4">Ур. 4</option>
+            <option value="Ур. 5 (Босс)">Ур. 5 (Босс)</option>
+          </select>
+        </div>
+        <div>
+          <label>Название задачи:</label>
+          <input type="text" id="addTitle" placeholder="Например: Инвентаризация ряда 4">
+        </div>
+        <div>
+          <label>Первый шаг внутри:</label>
+          <input type="text" id="addStep1" placeholder="Что сделать в первую очередь">
+        </div>
+        <div>
+          <label>Награда XP:</label>
+          <input type="number" id="addXp" value="350" step="50">
+        </div>
+      </div>
+      <label>Описание / критерий победы:</label>
+      <input type="text" id="addDesc" placeholder="Кратко: зачем этот узел и как поймешь, что победил">
+      <button class="btn-primary" style="margin-top:10px;" onclick="createNode()">+ Добавить узел в ветку</button>
+    </div>
+  `;
+
+  if (state.activeBranch === 'warehouse') calcRack();
+  if (state.activeBranch === 'finance') {
+    const totalDebt = state.debts.reduce((a, b) => a + b.total, 0);
+    const totalPaid = state.debts.reduce((a, b) => a + b.paid, 0);
+    calcFin(Math.max(0, totalDebt - totalPaid));
+  }
+}
+
+function calcRack() {
+  const tEl = document.getElementById('rTiers');
+  const bEl = document.getElementById('rBeam');
+  if (!tEl || !bEl) return;
+  const tiers = parseInt(tEl.value) || 4;
+  const beam = parseFloat(bEl.value) || 8;
+  const usable = 279 - tiers * beam;
+  const one = (usable / tiers).toFixed(1);
+  document.getElementById('rOut').innerHTML = `
+    <div class="lab-row"><span>Полезная высота стойки:</span><strong>${usable} см из 279 см</strong></div>
+    <div class="lab-row"><span>Чистая высота 1 яруса:</span><strong style="color:var(--accent)">${one} см</strong></div>
+  `;
+}
+
+function calcFin(remDebt) {
+  const iEl = document.getElementById('fInc');
+  if (!iEl) return;
+  const inc = parseFloat(iEl.value) || 0;
+  const pay = Math.round(inc * 0.30);
+  const mos = pay > 0 ? Math.ceil(remDebt / pay) : '∞';
+  document.getElementById('fOut').innerHTML = `
+    <div class="lab-row"><span>Остаток по реестру долгов:</span><strong>${remDebt.toLocaleString('ru-RU')} ₽</strong></div>
+    <div class="lab-row"><span>Ежемесячный удар 30%:</span><strong style="color:var(--green)">${pay.toLocaleString('ru-RU')} ₽ / мес</strong></div>
+    <div class="lab-row"><span>Осталось до полного нуля:</span><strong style="color:var(--gold)">${mos} мес.</strong></div>
+  `;
+}
+
+function exportJson() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'eduard_rpg_pro_backup.json';
+  a.click();
+}
+function importJson(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      state = JSON.parse(ev.target.result);
+      save('Резервная копия загружена!');
+    } catch { alert('Ошибка чтения файла'); }
+  };
+  r.readAsText(f);
+}
+function hardReset() {
+  if (!confirm('Точно сбросить весь прогресс к начальному состоянию?')) return;
+  state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  save('Система сброшена');
+}
+
+render();
+</script>
+</body>
+</html>
